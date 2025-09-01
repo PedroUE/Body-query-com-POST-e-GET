@@ -2,20 +2,20 @@ import express from "express";
 import dotenv from "dotenv";
 
 import dados from "./src/data/dados.js";
-const { bruxos } = dados;
+const { bruxos, varinhas, pocoes, animais } = dados;
 
 const app = express();
 app.use(express.json());
 
 dotenv.config();
-const serverPort = process.env.PORT || 3001;
+const serverPort = process.env.PORT || 300;
 
 
 app.get("/", (req, res) => {
     res.send("🚀 Servidor funcionando...");
 });
 
-// Query Parameters no Node.js - API de Hogwarts
+
 app.get('/bruxos', (req, res) => {
     const { casa, ano, especialidade, nome } = req.query;
     let resultado = bruxos;
@@ -40,6 +40,43 @@ app.get('/bruxos', (req, res) => {
       total: resultado.length,
       data: resultado
     });
+});
+
+app.get('/varinhas', (req, res) => {
+  const {material, nucleo} = req.query;
+  let resultado = varinhas;
+
+  if (material) {
+    resultado = resultado.filter(b => b.material.toLowerCase() === material.toLowerCase());
+  }
+
+  if (nucleo) {
+    resultado = resultado.filter(b => b.nucleo.toLowerCase() === nucleo.toLowerCase());
+  } 
+
+
+  res.status(200).json({
+    total: resultado.length,
+    data: resultado
+  });
+});
+
+app.get('/pocoes', (req, res) => {
+  const {nome, efeito} = req.query;
+  let resultado = pocoes;
+
+  if (nome) {
+    resultado = resultado.filter(b => b.nome.toLowerCase().includes(nome.toLowerCase()));
+  }
+
+  if (efeito) {
+    resultado = resultado.filter(b => b.efeito.toLowerCase() === efeito.toLowerCase());
+  }
+
+  res.status(200).json({
+    total: resultado.length,
+    data: resultado
+  });
 });
 
 app.post("/bruxos", (req, res) => {
@@ -73,6 +110,33 @@ app.post("/bruxos", (req, res) => {
         message : "Novo bruxo adicionado a Hogwarts!",
         data : novoBruxo
     });
+});
+
+app.post("/varinhas", (req, res) => {
+  const {material, nucleo, comprimento} = req.body;
+
+  if (!material || !nucleo || !comprimento) {
+      return res.status(400).json({
+          success: false,
+          message: "material, nucleo, comprimento são obrigatórios para uma varinha!"
+      });
+  }
+
+  const novaVarinha = {
+
+      id : varinhas.length + 1,
+      nucleo : nucleo,
+      material: material,
+      comprimento : parseInt(comprimento)
+  }
+
+  varinhas.push (novaVarinha);
+
+  res.status(201).json({
+      success : true,
+      message : "Nova Varinha adicionada!",
+      data : novaVarinha
+  });
 });
 
 app.listen(serverPort, () => {
