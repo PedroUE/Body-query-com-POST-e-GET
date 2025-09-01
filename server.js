@@ -79,6 +79,24 @@ app.get('/pocoes', (req, res) => {
   });
 });
 
+app.get('/animais', (req, res) => {
+  const {nome, tipo} = req.query;
+  let resultado = animais;
+
+  if (nome) {
+    resultado = resultado.filter(b => b.nome.toLowerCase().includes(nome.toLowerCase()));
+  }
+
+  if (tipo) {
+    resultado = resultado.filter(b => b.tipo.toLowerCase() === tipo.toLowerCase());
+  }
+
+  res.status(200).json({
+    total: resultado.length,
+    data: resultado
+  });
+});
+
 app.post("/bruxos", (req, res) => {
     const {nome, casa, ano, varinha, mascote, patrono, especialidade, vivo} = req.body;
 
